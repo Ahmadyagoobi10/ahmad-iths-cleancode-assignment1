@@ -50,7 +50,7 @@ Gå igenom [`GATES.md`](GATES.md) i en **ny klon** av ert repo. Funkar det där 
    git archive --format=zip --output ../<förnamn>-<repo-namn>.zip HEAD
    ```
    Zippen ska heta `<förnamn>-<repo-namn>.zip`, till exempel `anna-team7-iths-cleancode-assignment1.zip`.
-3. Lämna in **zippen och reflektionen** i Google Classroom, och skriv repolänken i inlämningen. Båda i paret lämnar in var sin zip och reflektion.
+3. Lämna in **zippen och reflektionen** i itslearning, och skriv repolänken i inlämningen. Båda i paret lämnar in var sin zip och reflektion.
 
 Deadline: **söndag 20 december 23:59.**
 
