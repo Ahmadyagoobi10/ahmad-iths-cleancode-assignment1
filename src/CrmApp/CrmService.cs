@@ -22,15 +22,31 @@ public class CrmService : ICrmService
 {
     private readonly ICustomerRepository _customers;
     private readonly INoteRepository _notes;
+    private readonly ICustomerStatsService _stats;
+    private readonly ICustomerExporter _exporter;
+    private readonly IMailService _mail;
 
-    public CrmService() : this(new InMemoryCustomerRepository(), new InMemoryNoteRepository())
+    public CrmService() : this(
+        new InMemoryCustomerRepository(),
+        new InMemoryNoteRepository(),
+        new CustomerStatsService(),
+        new CsvCustomerExporter(),
+        new ConsoleMailService())
     {
     }
 
-    public CrmService(ICustomerRepository customers, INoteRepository notes)
+    public CrmService(
+        ICustomerRepository customers,
+        INoteRepository notes,
+        ICustomerStatsService stats,
+        ICustomerExporter exporter,
+        IMailService mail)
     {
         _customers = customers;
         _notes = notes;
+        _stats = stats;
+        _exporter = exporter;
+        _mail = mail;
     }
 
     public List<Customer> GetAll() => _customers.GetAll();
@@ -80,36 +96,11 @@ public class CrmService : ICrmService
 
     public void DeleteNote(int id) => _notes.Delete(id);
 
-    public double GetTotalValue() => _customers.GetAll().Sum(c => c.DealValue);
+    public double GetTotalValue() => _stats.GetTotalValue(_customers.GetAll());
 
-    public void SendWelcomeMail(Customer c)
-    {
-        Console.WriteLine("Skickar mejl till " + c.Email + ": Välkommen " + c.Name);
-    }
+    public void SendWelcomeMail(Customer c) => _mail.SendWelcomeMail(c);
 
-    public string Stats()
-    {
-        int a = 0, b = 0, d = 0;
-        double sa = 0, sb = 0, sd = 0;
-        foreach (var x in _customers.GetAll())
-        {
-            if (x.Status == "Active") { a++; sa += x.DealValue; }
-            else if (x.Status == "Lead") { b++; sb += x.DealValue; }
-            else if (x.Status == "Lost") { d++; sd += x.DealValue; }
-        }
-        string r = "";
-        if (a > 0) r += "Active: " + a + " st, snitt " + sa / a + "\n";
-        if (b > 0) r += "Lead: " + b + " st, snitt " + sb / b + "\n";
-        if (d > 0) r += "Lost: " + d + " st, snitt " + sd / d + "\n";
-        Console.WriteLine(r);
-        return r;
-    }
+    public string Stats() => _stats.GetSummary(_customers.GetAll());
 
-    public string ExportCsv()
-    {
-        var s = "id;namn;epost\n";
-        foreach (var c in _customers.GetAll())
-            s += c.Id + ";" + c.Name + ";" + c.Email + "\n";
-        return s;
-    }
+    public string ExportCsv() => _exporter.ExportCsv(_customers.GetAll());
 }
