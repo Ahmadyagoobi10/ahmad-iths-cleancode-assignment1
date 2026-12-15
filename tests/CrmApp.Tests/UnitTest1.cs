@@ -124,4 +124,22 @@ public class CrmServiceTests
 
         Assert.Equal(2230.3, total);
     }
+
+    [Fact]
+   public void Partner_customer_gets_fifteen_percent_off_before_vat()
+   {
+     var calculator = new PricingCalculator(new IPricingStrategy[]
+     {
+        new StandardPricingStrategy(),
+        new PremiumPricingStrategy(),
+        new VipPricingStrategy(),
+        new PartnerPricingStrategy()
+     });
+     var customer = new Customer { Type = "Partner" };
+
+     var result = calculator.Calculate(customer, 100);
+
+     Assert.Equal(106.25, result);
+   }
+
 }

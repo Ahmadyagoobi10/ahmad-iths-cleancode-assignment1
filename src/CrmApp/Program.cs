@@ -17,6 +17,7 @@ builder.Services.AddScoped<ICustomerStatsService, CustomerStatsService>();
 builder.Services.AddScoped<ICustomerExporter, CsvCustomerExporter>();
 builder.Services.AddScoped<IMailService, ConsoleMailService>();
 builder.Services.AddScoped<ICrmService, CrmService>();
+builder.Services.AddSingleton<IPricingStrategy, PartnerPricingStrategy>();
 
 var app = builder.Build();
 
